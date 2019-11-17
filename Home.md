@@ -80,12 +80,13 @@ namespace AcoustID.Examples
         {
             var extension = Path.GetExtension(file).ToLowerInvariant();
 
-            if (extension.Equals(".wav"))
+            if (extension.Equals(".mp3"))
             {
-                return new WaveFileReader(file);
+                return new Mp3FileReader(file);
             }
 
-            return new Mp3FileReader(file);
+            // Try open as WAV (will throw an exception, if not supported).
+            return new WaveFileReader(file);
         }
     }
 }
