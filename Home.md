@@ -45,6 +45,8 @@ namespace AcoustID.Examples
             using (var reader = OpenWaveStream(file))
             {
                 int remaining, length, size;
+
+                // TODO: get buffers from memory pool.
                 byte[] buffer = new byte[2 * BUFFER_SIZE];
                 short[] data = new short[BUFFER_SIZE];
 
