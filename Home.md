@@ -40,13 +40,10 @@ namespace AcoustID.Examples
 
         public bool Decode(IAudioConsumer consumer, int maxLength)
         {
+            if (bitsPerSample != 16) return false;
+
             using (var reader = OpenWaveStream(file))
             {
-                if (bitsPerSample != 16)
-                {
-                    return false;
-                }
-
                 int remaining, length, size;
                 byte[] buffer = new byte[2 * BUFFER_SIZE];
                 short[] data = new short[BUFFER_SIZE];
