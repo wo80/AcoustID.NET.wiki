@@ -19,15 +19,26 @@ namespace AcoustID.Examples
 
         private readonly int bitsPerSample;
 
+        /// <summary>
+        /// Gets the sample rate.
+        /// </summary>
         public int SampleRate { get; private set; }
 
+        /// <summary>
+        /// Gets the number of channels.
+        /// </summary>
         public int Channels { get; private set; }
+
+        /// <summary>
+        /// Gets the audio length in seconds.
+        /// </summary>
+        public int Length { get; private set; }
 
         public NAudioDecoder(string file)
         {
             this.file = file;
 
-            using (var reader = OpenWaveStream(file))
+            using (var reader = new AudioFileReader(file))
             {
                 var format = reader.WaveFormat;
 
@@ -35,6 +46,7 @@ namespace AcoustID.Examples
 
                 SampleRate = format.SampleRate;
                 Channels = format.Channels;
+                Length = (int)reader.TotalTime.TotalSeconds;
             }
         }
 
@@ -42,7 +54,7 @@ namespace AcoustID.Examples
         {
             if (bitsPerSample != 16) return false;
 
-            using (var reader = OpenWaveStream(file))
+            using (var reader = new AudioFileReader(file))
             {
                 int remaining, length, size;
 
@@ -73,19 +85,6 @@ namespace AcoustID.Examples
 
                 return true;
             }
-        }
-
-        private WaveStream OpenWaveStream(string file)
-        {
-            var extension = Path.GetExtension(file).ToLowerInvariant();
-
-            if (extension.Equals(".mp3"))
-            {
-                return new Mp3FileReader(file);
-            }
-
-            // Try open as WAV (will throw an exception, if not supported).
-            return new WaveFileReader(file);
         }
     }
 }
