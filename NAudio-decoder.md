@@ -1,67 +1,42 @@
+The decoder was tested on the .NET 5.0 platform using the `NAudio.Core` and `NAudio.WinMM` NuGet packages.
 ```c#
 namespace AcoustID.Examples
 {
-    using AcoustID.Audio;
     using NAudio.Wave;
     using System;
+    using System.Buffers;
     using System.IO;
 
     /// <summary>
-    /// Decode audio files using the NAudio library (supports WAV and MP3).
+    /// Decode using the NAudio library.
     /// </summary>
-    public class NAudioDecoder : IDecoder
+    public class NAudioDecoder : AudioDecoder
     {
-        private const int BUFFER_SIZE = 2 * 192000;
-
-        private readonly string file;
-
-        private readonly int bitsPerSample;
-
-        /// <summary>
-        /// Gets the sample rate.
-        /// </summary>
-        public int SampleRate { get; private set; }
-
-        /// <summary>
-        /// Gets the number of channels.
-        /// </summary>
-        public int Channels { get; private set; }
-
-        /// <summary>
-        /// Gets the audio length in seconds.
-        /// </summary>
-        public int Length { get; private set; }
+        string file;
 
         public NAudioDecoder(string file)
         {
             this.file = file;
 
-            using (var reader = OpenWaveStream(file))
-            {
-                var format = reader.WaveFormat;
-
-                bitsPerSample = format.BitsPerSample;
-
-                SampleRate = format.SampleRate;
-                Channels = format.Channels;
-                Length = (int)reader.TotalTime.TotalSeconds;
-            }
+            Initialize();
         }
 
-        public bool Decode(IAudioConsumer consumer, int maxLength)
+        public override bool Decode(IAudioConsumer consumer, int maxLength)
         {
-            if (bitsPerSample != 16) return false;
-
             using (var reader = OpenWaveStream(file))
             {
+                if (reader.WaveFormat.BitsPerSample != 16)
+                {
+                    return false;
+                }
+
                 int remaining, length, size;
 
-                // TODO: get buffers from memory pool.
-                byte[] buffer = new byte[2 * BUFFER_SIZE];
-                short[] data = new short[BUFFER_SIZE];
+                var buffer = ArrayPool<byte>.Shared.Rent(2 * BUFFER_SIZE);
+                var data = ArrayPool<short>.Shared.Rent(BUFFER_SIZE);
 
                 // Samples to read to get maxLength seconds of audio
-                remaining = maxLength * Channels * SampleRate;
+                remaining = maxLength * this.Format.Channels * this.sampleRate;
 
                 // Bytes to read
                 length = 2 * Math.Min(remaining, BUFFER_SIZE);
@@ -81,7 +56,26 @@ namespace AcoustID.Examples
                     length = 2 * Math.Min(remaining, BUFFER_SIZE);
                 }
 
+                ArrayPool<byte>.Shared.Return(buffer);
+                ArrayPool<short>.Shared.Return(data);
+
                 return true;
+            }
+        }
+
+        private bool Initialize()
+        {
+            using (var reader = OpenWaveStream(file))
+            {
+                var format = reader.WaveFormat;
+
+                this.sampleRate = format.SampleRate;
+                this.channels = format.Channels;
+
+                this.Format = new AudioProperties(format.SampleRate, format.BitsPerSample,
+                    format.Channels, (int)reader.TotalTime.TotalSeconds);
+
+                return format.BitsPerSample != 16;
             }
         }
 
