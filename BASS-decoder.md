@@ -1,9 +1,8 @@
+The decoder was tested on the .NET 5.0 platform using `BASS.NET`. You will need `Bass.Net.dll`, `bass.dll` and `bassmix.dll` from [un4seen.com](https://www.un4seen.com/). The code for the `AudioDecoder` base class can be found in the [NAudio](https://github.com/wo80/AcoustID.NET/wiki/NAudio-decoder) example.
+
 ```c#
 namespace AcoustID.Examples
 {
-    // You will need Bass.Net.dll, bass.dll and bassmix.dll
-    // from http://www.un4seen.com/
-
     using System;
     using Un4seen.Bass;
     using Un4seen.Bass.AddOn.Mix;
