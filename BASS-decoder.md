@@ -1,3 +1,4 @@
+```c#
 namespace AcoustID.Examples
 {
     // You will need Bass.Net.dll, bass.dll and bassmix.dll
@@ -170,3 +171,4 @@ namespace AcoustID.Examples
         #endregion
     }
 }
+```
