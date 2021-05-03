@@ -41,7 +41,7 @@ namespace AcoustID.Examples
         /// </summary>
         public static void InitializeBass()
         {
-            BassNet.Registration("Exidous@Team-REPT.com", "2X2342821182322");
+            BassNet.Registration("YOUR-MAIL", "YOUR-BASS-CODE");
 
             try
             {
