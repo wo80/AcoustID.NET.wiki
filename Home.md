@@ -23,3 +23,7 @@ CC[n] - FFT[n] - RS[n]   2.016    0.597
 --- fpclac
                          1.459    0.673
 ```
+
+### Other
+
+An (untested) NAudio decoder for 24-bit PCM data is available as a [gist](https://gist.github.com/wo80/1b9114bc70d1ef45ffda8f86b9fb6867) (requested in issue #8).
